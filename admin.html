@@ -71,7 +71,7 @@ td .when{font-weight:600}
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;padding:12px;border-right:0;border-bottom:1px solid var(--line)}aside .m{width:100%;padding:0 6px 8px;font-size:1.5rem}aside .sp,aside a{display:none}
  main{padding:20px 16px 60px}.kpis{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<section class="lock" id="lock"><form class="lk" id="lf"><div class="m">Drama</div><p>Reservations dashboard · staff only</p><input id="pin" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="PIN" autocomplete="off"><button>Open dashboard</button><small>Demo PIN: 1972. The live version would use staff logins.</small></form></section>
+<section class="lock" id="lock"><form class="lk" id="lf"><div class="m">Drama</div><p>Reservations dashboard · staff only</p><input id="pin" maxlength="4" placeholder="••••" aria-label="PIN" autocomplete="off"><button>Open dashboard</button><small>Demo: enter any 4 characters. The live version uses each staff member’s own PIN.</small></form></section>
 
 <div class="app" id="app" hidden>
  <aside><div class="m">Drama</div>
@@ -103,9 +103,9 @@ const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',d
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let view='today',st='',seen=new Set(load().map(b=>b.id));
 // lock
-if(sessionStorage.getItem('drama_admin')==='1'||/demo=1/.test(location.search)){$('lock').hidden=true;$('app').hidden=false}
+if(sessionStorage.getItem('drama_admin')==='1'){$('lock').hidden=true;$('app').hidden=false}
 if(!load().some(b=>b.source==='Sample')){setTimeout(()=>$('demo').click(),50)}
-$('lf').onsubmit=e=>{e.preventDefault();if($('pin').value==='1972'){sessionStorage.setItem('drama_admin','1');$('lock').hidden=true;$('app').hidden=false;render()}else{$('pin').value='';$('pin').placeholder='Try again'}};
+$('lf').onsubmit=e=>{e.preventDefault();if($('pin').value.trim().length===4){sessionStorage.setItem('drama_admin','1');$('lock').hidden=true;$('app').hidden=false;render()}else{$('pin').value='';$('pin').placeholder='Enter 4 characters'}};
 $('lockb').onclick=e=>{e.preventDefault();sessionStorage.removeItem('drama_admin');location.reload()};
 document.querySelectorAll('aside button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('aside button').forEach(x=>x.classList.toggle('on',x===b));render()});
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{st=b.dataset.s;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));render()});
