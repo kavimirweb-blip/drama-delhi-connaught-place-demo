@@ -82,11 +82,11 @@ td .when{font-weight:600}
   <div class="sp"></div><a href="concept-1.html" target="_blank" rel="noopener">↗ Open the booking site</a><a href="#" id="lockb">Lock</a></aside>
  <main>
   <div class="top"><div><h1 id="ttl">Today</h1><p id="sub"></p></div>
-   <div class="tools"><button class="btn" id="addb">+ Walk-in / phone booking</button><button class="btn" id="exp">Export CSV</button><button class="btn" id="demo">Load sample bookings</button></div></div>
+   <div class="tools"><button class="btn" id="addb">+ Walk-in / phone booking</button><button class="btn" id="exp">Export CSV</button><button class="btn" id="demo" hidden>Load sample bookings</button></div></div>
   <div class="kpis"><div class="kpi"><span>Bookings today</span><b id="k1">0</b><i id="k1s"></i></div><div class="kpi"><span>Guests today</span><b id="k2">0</b><i>expected covers</i></div><div class="kpi"><span>Needs confirming</span><b id="k3">0</b><i>pending requests</i></div><div class="kpi"><span>Next 7 days</span><b id="k4">0</b><i>bookings</i></div></div>
   <div class="bar"><input type="search" id="q" placeholder="Search name, phone or reference"><input type="date" id="fd" aria-label="Filter by date"><div class="seg" id="seg"><button class="on" data-s="">All</button><button data-s="Pending">Pending</button><button data-s="Confirmed">Confirmed</button><button data-s="Seated">Seated</button><button data-s="Cancelled">Cancelled</button></div></div>
   <div class="tbl"><div class="tw"><table><thead><tr><th>When</th><th>Guest</th><th>Party</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div><div class="empty" id="empty" hidden>No bookings here yet. Make one on the booking site, or load the sample bookings.</div></div>
-  <p class="note"><b>How this demo works:</b> bookings made on the Drama site in this browser appear here instantly (the page refreshes itself). In the live version the site and this dashboard share an online database, so the team sees every booking from any phone, with SMS or WhatsApp confirmations to the guest.</p>
+  <p class="note"><b>Preview of the live dashboard.</b> Rows marked “Sample” are examples. Book a table on the Drama site in this browser and it appears here within seconds. When the site goes live, every booking from any phone lands here, and guests get WhatsApp confirmations and reminders automatically.</p>
  </main>
 </div>
 
@@ -103,7 +103,8 @@ const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',d
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let view='today',st='',seen=new Set(load().map(b=>b.id));
 // lock
-if(sessionStorage.getItem('drama_admin')==='1'){$('lock').hidden=true;$('app').hidden=false}
+if(sessionStorage.getItem('drama_admin')==='1'||/demo=1/.test(location.search)){$('lock').hidden=true;$('app').hidden=false}
+if(!load().some(b=>b.source==='Sample')){setTimeout(()=>$('demo').click(),50)}
 $('lf').onsubmit=e=>{e.preventDefault();if($('pin').value==='1972'){sessionStorage.setItem('drama_admin','1');$('lock').hidden=true;$('app').hidden=false;render()}else{$('pin').value='';$('pin').placeholder='Try again'}};
 $('lockb').onclick=e=>{e.preventDefault();sessionStorage.removeItem('drama_admin');location.reload()};
 document.querySelectorAll('aside button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('aside button').forEach(x=>x.classList.toggle('on',x===b));render()});
@@ -147,7 +148,7 @@ $('exp').onclick=()=>{const A=load();const h=['Reference','Date','Time','Guests'
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='drama-bookings-'+T0+'.csv';a.click()};
 $('demo').onclick=()=>{const A=load();const t1=iso(new Date(Date.now()+864e5)),t2=iso(new Date(Date.now()+2*864e5));
  const S=[['Aditi Sharma','9810012345',T0,'7:30 pm',4,'Birthday','Booth','Chocolate cake at 9','Confirmed'],['Rahul Mehta','9899012345',T0,'9:00 pm',2,'Date night','Near the stage','','Pending'],['Kavya & friends','9711012345',T0,'10:30 pm',8,'With friends','Balcony','Girls’ night','Pending'],['Arjun Kapoor','9560012345',t1,'1:00 pm',6,'Corporate','No preference','Team lunch','Confirmed'],['Neha Gupta','9990012345',t2,'9:00 pm',3,'Anniversary','Booth','','Pending']];
- S.forEach((s,i)=>A.push({id:'DR-S'+(1000+i),created:new Date(Date.now()-i*36e5).toISOString(),name:s[0],phone:s[1],date:s[2],time:s[3],guests:s[4],occasion:s[5],seating:s[6],note:s[7],status:s[8],email:'',source:'Sample'}));save(A);toast('5 sample bookings added (marked Sample)');render()};
+ S.forEach((s,i)=>A.push({id:'DR-S'+(1000+i),created:new Date(Date.now()-i*36e5).toISOString(),name:s[0],phone:s[1],date:s[2],time:s[3],guests:s[4],occasion:s[5],seating:s[6],note:s[7],status:s[8],email:'',source:'Sample'}));save(A);render()};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
 addEventListener('storage',e=>{if(e.key===KEY){render();toast('New booking received')}});setInterval(render,5000);
 render();
